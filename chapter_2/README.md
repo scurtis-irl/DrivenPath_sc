@@ -320,6 +320,16 @@ In opened dialog box in `General` section introduce *DataDriven* name for the se
 In `Connection` section introduce *localhost* as *Host name*, *postgres* as *Username* and a *password* for your server and press `Save`.\
 ![Image 2.5](../media/image_2.5.PNG)
 
+### comment start
+The process above failed because there was no password set by default after installing postgresql. From a terminal I had to launch psql:\
+`sudo -u postgres psql`\
+Execute the following command and then quit\
+`ALTER USER postgres WITH PASSWORD 'postgres';`\
+`\q`\
+Then restart the server\
+`sudo systemctl restart postgresql`
+### comment end
+
 In new created server create a database by `Right-click` on *DataDriven* server, choose `Create` -> `Database`.\
 ![Image 2.6](../media/image_2.6.PNG)
 
@@ -358,6 +368,9 @@ upload_speed integer
 consumed_traffic integer
 unique_id character varying (100)
 ```
+### comment start
+The column definitions above and below do not match. I went with above options more or less.
+### comment end
 ![Image 2.12](../media/image_2.12.PNG)
 
 In *Tables* section now is present *batch_first_load* table.\
@@ -372,7 +385,10 @@ If you move to the *Columns* section there should be visible all available colum
 If all previous steps were performed correct the result should show a pop-up window with *Process completed*. If here is a *Process failed* message update previous step by riding message from current window.\
 ![Image 2.16](../media/image_2.16.PNG)
 
-`Right-click` on the table icon and choose `Query tool` option. Use SQL query from `select_all_raw_data.sql` file to retrieve a sample of **raw data**.
+`Right-click` on the table icon and choose `Query tool` option. Use SQL query from `select_all_raw_data.sql` file to retrieve a sample of **raw data**.\
+### comment start
+The SQL file above contains the bronze schema, which has not been created at this point. The query below is accurate.
+### comment end
 ```
 SELECT
     *
@@ -383,7 +399,12 @@ LIMIT
 ```
 ![Image 2.17](../media/image_2.17.PNG)
 
-Navigate to *Schemas* from the *datadriven_db* database and `Right-click` on it, choose `Create` -> `Schema` option, introduce *bronze_layer* as a *Name* and press `Save`. Repeat this for *silver_layer* and *golden_layer* schemas. In *bronze_layer* repeat all operations for create *batch_first_load* table and load source data in order to obtain raw data in necessary schema - *bronze_layer*.\
+Navigate to *Schemas* from the *datadriven_db* database and `Right-click` on it, choose `Create` -> `Schema` option, introduce *bronze_layer* as a *Name* and press `Save`. Repeat this for *silver_layer* and *golden_layer* schemas. In *bronze_layer* repeat all operations for create *batch_first_load* table and load source data in order to obtain raw data in necessary schema - *bronze_layer*.
+### comment start
+To recreate the same table in the bronze_layer schema, maybe simpler to right click the bronze_layer schema, choose the query tool and run the following SQL:\
+`create table bronze_layer.batch_first_load as`\
+`select * from public.batch_first_load;`
+### comment end
 ![Image 2.18](../media/image_2.18.PNG)
 
 #### Silver layer
@@ -449,6 +470,9 @@ FROM
 	bronze_layer.batch_first_load
 ```
 Copy `create_dim_data` SQL query in *pgAdmin 4* to create *dim_date* table.
+### comment start
+filename above: create_dim_***date***?
+### comment end
 ```
 CREATE TABLE
 	silver_layer.dim_date AS
@@ -501,7 +525,7 @@ FROM
 Once the data are in silver layer it be loaded to the golden layer. At this stage will be added some more logic to the existing tables and data will denormalize for different use cases. There will be a table in golden layer for calculation of daily payment bill amount for each user for *Financial Department* and another table for internet connection issue reporting for *Support Department*. Also, will be provided two denormalized tables with PII and non-PII data for future usage (these cases will be covered in next Chapters).
 
 #### Financial Data
-The table for financial usage will contain some calculus base don existing columns. The new table will contain all involved columns and one added column *payment_amount* that will store calculated value for payment for each user. Also, there will be the unique_id for user identification.
+The table for financial usage will contain some calculus based on existing columns. The new table will contain all involved columns and one added column *payment_amount* that will store calculated value for payment for each user. Also, there will be the unique_id for user identification.
 The formula for payment calculus involve: download_speed, upload_speed, session_duration, and consumed_traffic columns.
 ![Image 2.20](../media/image_2.20.PNG)
 

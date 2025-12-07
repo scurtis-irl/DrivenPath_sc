@@ -1,4 +1,5 @@
 venv/
+.venv/
 .terraform/
 .terraform.lock.hcl
 terraform.tfstate
@@ -13,3 +14,4 @@ producer_package/
 dbt/logs/
 dbt/.user.yml
 dbt/target/
+chapter_2/work_2/data_2/*.csv
